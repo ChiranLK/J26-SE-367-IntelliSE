@@ -53,7 +53,7 @@ def parse(text: str):
                ('generalization' / 'include_extend' / 'association')
     """
     elements, relations = [], []
-    stack = []          # open { } blocks; package names create a scope, other blocks are None
+    stack = []          
 
     for no, raw in enumerate(text.split("\n"), 1):
         s = raw.strip()

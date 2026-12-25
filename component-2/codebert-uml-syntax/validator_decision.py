@@ -1,19 +1,7 @@
-"""The final VALID / INVALID decision.
 
-No model is loaded here, it only looks at the results of the four checks:
-PlantUML, linter, UML rules and CodeBERT.
-
-  is_valid = PlantUML VALID
-             AND linter finds nothing
-             AND UML rules find nothing
-             AND NOT (CodeBERT predicts an error with confidence >= threshold)
-"""
 import re
 
-# Every training example of these labels was confirmed by uml_rules.check_rules(),
-# so the rules always see them. If CodeBERT predicts one of them and the rules find
-# nothing, it is a false alarm (seen on real Qwen output written in Java style,
-# e.g. "+Customer customer" inside another class looked like a duplicate).
+
 RULE_VERIFIABLE = {"DUPLICATE_ELEMENT", "GENERALIZATION_CYCLE", "INVALID_USECASE_RELATIONSHIP"}
 
 
@@ -23,7 +11,7 @@ def infer_type(text):
 
 
 def decide(text, top3, plantuml, lint_problems, rule_problems, threshold):
-    """Returns (is_valid, error_type, flagged_by)."""
+    
     status = plantuml[0]
     bert_label, bert_conf = top3[0]["label"], top3[0]["prob"]
     bert_flag = bert_label != "VALID" and bert_conf >= threshold
