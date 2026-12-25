@@ -6,8 +6,13 @@ Requirements:
 1. Identify all relevant actors from the SRS.
 2. Identify the main use cases from the functional requirements.
 3. Connect each actor to the appropriate use cases.
-4. Use <<include>> relationships only when one use case must always use another use case.
-5. Use <<extend>> relationships only when the behavior is optional or conditional.
+4. Use <<include>> ONLY when the SRS says a use case "must" do another one
+   (for example "To calculate the result, the user must enter two numbers").
+5. Use <<extend>> ONLY for an "If ..." or "optionally" requirement. Every "If ..." requirement
+   becomes its own use case that extends the base use case
+   (for example "If the user divides by zero, show an error" -> "Show Error Message" ..> "Calculate Result").
+   Use cases that the actor starts on their own (view, clear, delete ...) are NOT <<extend>> of other use cases.
+   Never link two use cases in both directions.
 6. Do not invent actors or use cases that are not supported by the SRS.
 7. Use clear and meaningful names for actors and use cases.
 8. Place all use cases inside a system boundary.
@@ -15,8 +20,12 @@ Requirements:
    (UC1 --> UC2). Use cases may only be linked with <<include>>, <<extend>> or generalization.
 10. Connect actors to use cases with a plain association (Actor --> UseCase). Never connect two actors
     with an association, and never use an actor in an <<include>> or <<extend>> relationship.
-11. Arrow direction: <<include>> points FROM the base use case TO the included one (Base ..> Included : <<include>>).
-    <<extend>> points FROM the optional use case TO the base one (Optional ..> Base : <<extend>>).
+11. Arrow direction:
+    <<include>>: Base ..> Included : <<include>>
+      ("To add a result, the student must log in" -> "Add Result" ..> "Log In")
+    <<extend>>: Extension ..> Base : <<extend>>
+      ("If the grade is not valid while adding a result, show an error" -> "Show Error Message" ..> "Add Result")
+    The use case that comes from the "If ..." sentence is ALWAYS on the LEFT of "..>".
 12. Every actor and every use case must be connected to at least one relationship. An external system
     (for example a payment gateway) is connected to the use case that uses it (UseCase --> ExternalSystem).
 13. Connect an actor to the use cases it starts. Included and extending use cases do not need their own actor line.
@@ -44,6 +53,8 @@ L4 ..> L1 : <<include>>
 L3 ..> L2 : <<extend>>
 L5 --> SMS
 @enduml
+
+Before you answer, check every <<extend>> line: the use case from the "If ..." sentence must be on the LEFT.
 
 SRS:
 

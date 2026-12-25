@@ -1,0 +1,36 @@
+GPA Calculator System - Software Requirements Specification
+
+1. Introduction
+The GPA Calculator System lets students add their module results and calculate
+their GPA for each semester. Lecturers enter the grades for the modules they teach.
+
+2. User Roles
+Student, Lecturer
+
+3. Functional Requirements
+FR-01: The system shall let a student or a lecturer log in.
+FR-02: The system shall let a student add a module result. To add a module result,
+       the student must log in.
+FR-03: The system shall let a student calculate the GPA. To calculate the GPA,
+       the student must log in.
+FR-04: If the student enters a grade that is not valid, the system shall show an error message.
+FR-05: If the GPA is below 2.0, the system shall show an academic warning.
+FR-06: The system shall let a student view the GPA report. To view the GPA report,
+       the student must log in.
+FR-07: The system shall let a lecturer enter grades for a module. To enter grades,
+       the lecturer must log in.
+
+4. Data Requirements
+DR-01: User is an abstract class with a name and an email.
+DR-02: Student and Lecturer are kinds of User.
+DR-03: A Student has a student id. A Lecturer has a staff id.
+DR-04: A Module has a code, a name and credits.
+DR-05: A Result has grade points.
+DR-06: The grade of a result is one of: A, B, C, D, F.
+DR-07: A student has many results; each result belongs to one student.
+DR-08: Each result is for one module; a module can have many results.
+DR-09: A Semester has a name and a year. A semester contains many results;
+       a result cannot exist without its semester.
+DR-10: A lecturer teaches many modules; each module is taught by one lecturer.
+DR-11: A GPA Report has a GPA value. A student has one GPA report.
+DR-12: Printable is an interface with a print method. GPA Report implements Printable.

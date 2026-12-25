@@ -16,16 +16,10 @@ LOG_FIELDS = ["time", "project", "diagram_type", "llm_model", "rounds", "valid_f
 
 
 def for_display(puml):
-    # show - + # ~ as text instead of the coloured square / circle icons.
-    # Only added to the saved files, the validator always sees the diagram as Qwen wrote it.
     return puml.replace("@startuml", "@startuml\nskinparam classAttributeIconSize 0", 1)
 
 
 def missing_fixes(last_report, puml):
-    """Lines the last feedback asked for ('Replace "A" with "B"') that are not in the
-    new diagram. Qwen sometimes deletes a line instead of replacing it, e.g. it was told
-    to write "Person <|-- Trainer" and just removed the old line. The rules cannot see
-    that, because the diagram is still valid UML - only the inheritance is gone."""
     have = {(frozenset((clean_name(r["a"]), clean_name(r["b"]))), r["kind"]) for r in parse(puml)[1]}
     missing = []
     for line in last_report["feedback"]:
@@ -81,8 +75,6 @@ def run_one(validator, srs_text, diagram_type, project, out_dir, model, max_roun
             break
 
         if puml == previous:
-            # The model sent back the same diagram. Try once more with a higher
-            # temperature, so it does not keep repeating itself.
             if temp >= 0.7:
                 print("  same diagram again, stopping")
                 break

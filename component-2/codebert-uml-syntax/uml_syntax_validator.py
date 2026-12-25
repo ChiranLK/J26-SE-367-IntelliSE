@@ -1,21 +1,3 @@
-"""STEP 8 - The runtime syntax-validation node for Component 2 (use from LangGraph / FastAPI).
-
-    from uml_syntax_validator import SyntaxValidator, build_refinement_prompt
-    v = SyntaxValidator("models/codebert-uml-syntax")
-    report = v.validate(llm_output_text, diagram_type="CLASS")   # or "USE_CASE" / None = auto
-    if not report["is_valid"]:
-        prompt = build_refinement_prompt(report)   # send to Qwen2.5-Coder
-
-This file only connects the parts. Each part lives in its own file:
-  codebert_classifier.py  - load CodeBERT, predict the top 3 labels
-  validator_decision.py   - VALID / INVALID decision from all checks
-  validator_messages.py   - hint texts, allowed changes, fix suggestions
-  validator_feedback.py   - feedback lines for the LLM
-  refinement_prompt.py    - the repair prompt sent back to the LLM
-The PlantUML check and the linter are in common.py, the UML rules in uml_rules.py.
-
-CLI test: python uml_syntax_validator.py --model models/codebert-uml-syntax --file some.puml
-"""
 import argparse
 import json
 
@@ -23,9 +5,12 @@ from codebert_classifier import CodeBertClassifier
 from common import PersistentChecker, lint, normalize, strip_llm_wrapping
 from refinement_prompt import build_refinement_prompt
 from uml_rules import (check_attribute_refs, check_enum_in_class, check_generalization_direction,
-                       check_missing_generalization, check_rules, check_unconnected)
+                       check_missing_generalization, check_rules, check_unconnected, check_usecase_cycle)
 from validator_decision import decide, infer_type
 from validator_feedback import build_feedback
+
+ONLY_IN = {"CLASS": {"INVALID_USECASE_RELATIONSHIP", "INVALID_USECASE_DECLARATION"},
+           "USE_CASE": {"INVALID_CLASS_DECLARATION", "INVALID_MEMBER_SYNTAX"}}
 
 
 class SyntaxValidator:
@@ -41,25 +26,28 @@ class SyntaxValidator:
         text = normalize(strip_llm_wrapping(raw_text))
         dtype = diagram_type or infer_type(text)
 
-        # 1. run every check
-        top3 = self.classify(text)                            # CodeBERT
-        status, line, msg = self.checker.check(text)          # PlantUML
-        lint_problems = lint(text)                            # linter
-        rule_problems = check_rules(text, dtype)              # UML rules
+
+        top3 = self.classify(text)                            
+        top3 = [c for c in top3 if c["label"] not in ONLY_IN.get(dtype, set())] or top3
+        status, line, msg = self.checker.check(text)          
+        lint_problems = lint(text)                            
+        rule_problems = check_rules(text, dtype)              
         unconnected = check_unconnected(text, dtype)
         attr_refs = check_attribute_refs(text) if dtype == "CLASS" else []
         if dtype == "CLASS":
             rule_problems += check_generalization_direction(text)
             rule_problems += check_missing_generalization(text)
             rule_problems += check_enum_in_class(text)
+        if dtype == "USE_CASE":
+            rule_problems += check_usecase_cycle(text)
         rule_problems += [(rule, ln, msg) for rule, ln, msg, _, _ in unconnected]
         rule_problems += [(rule, ln, msg) for rule, ln, msg, *_ in attr_refs]
 
-        # 2. decide
+        
         is_valid, error_type, flagged_by = decide(text, top3, (status, line, msg), lint_problems,
                                                   rule_problems, self.th)
 
-        # 3. explain
+       
         feedback = build_feedback(text, is_valid, error_type, (status, line, msg), lint_problems,
                                   rule_problems, unconnected, attr_refs)
 
@@ -68,7 +56,7 @@ class SyntaxValidator:
             "syntax_status": "VALID" if is_valid else "INVALID",
             "syntax_error_type": error_type,
             "diagram_type": dtype,
-            "flagged_by": flagged_by,                     # which checks failed (for logs / evaluation)
+            "flagged_by": flagged_by,                     
             "codebert": {"prediction": top3[0]["label"], "confidence": top3[0]["prob"], "top3": top3,
                          "threshold": self.th},
             "plantuml": {"status": status, "line": line, "message": msg},

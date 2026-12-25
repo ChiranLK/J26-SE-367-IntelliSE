@@ -1,8 +1,4 @@
-"""Shared helpers: label set, text normalisation, PlantUML checking and a rule-based linter.
 
-Every other script imports from here so that training and inference use exactly
-the same normalisation and the same label ids.
-"""
 import os
 import re
 import subprocess
@@ -13,11 +9,7 @@ HERE = Path(__file__).resolve().parent
 PLANTUML_JAR = os.environ.get("PLANTUML_JAR", str(HERE / "tools" / "plantuml.jar"))
 CHECKER_SRC = str(HERE / "tools" / "PumlChecker.java")
 
-# ---------------------------------------------------------------------------
-# Label set (index = class id used by CodeBERT). Do NOT reorder after training.
-# The first 10 are syntax / notation errors. The last 3 are UML well-formedness
-# rules (see uml_rules.py): PlantUML renders them, but UML does not allow them.
-# ---------------------------------------------------------------------------
+
 LABELS = [
     "VALID",
     "MISSING_STARTUML",
@@ -29,7 +21,7 @@ LABELS = [
     "INVALID_MULTIPLICITY",
     "INVALID_USECASE_DECLARATION",
     "UNSUPPORTED_TOKEN",
-    # --- UML rule violations (new) ---
+   
     "DUPLICATE_ELEMENT",
     "GENERALIZATION_CYCLE",
     "INVALID_USECASE_RELATIONSHIP",
@@ -38,9 +30,7 @@ LABEL2ID = {l: i for i, l in enumerate(LABELS)}
 ID2LABEL = {i: l for l, i in LABEL2ID.items()}
 
 
-# ---------------------------------------------------------------------------
-# Normalisation (same at train time and inference time)
-# ---------------------------------------------------------------------------
+
 _FENCE = re.compile(r"^\s*```[a-zA-Z]*\s*$")
 
 
