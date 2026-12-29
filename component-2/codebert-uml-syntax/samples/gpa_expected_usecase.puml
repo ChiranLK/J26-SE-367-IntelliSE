@@ -1,0 +1,24 @@
+@startuml
+left to right direction
+actor Student
+actor Lecturer
+rectangle "GPA Calculator System" {
+  usecase "Log In" as UC1
+  usecase "Add Module Result" as UC2
+  usecase "Calculate GPA" as UC3
+  usecase "Show Error Message" as UC4
+  usecase "Show Academic Warning" as UC5
+  usecase "View GPA Report" as UC6
+  usecase "Enter Grades" as UC7
+}
+Student --> UC2
+Student --> UC3
+Student --> UC6
+Lecturer --> UC7
+UC2 ..> UC1 : <<include>>
+UC3 ..> UC1 : <<include>>
+UC6 ..> UC1 : <<include>>
+UC7 ..> UC1 : <<include>>
+UC4 ..> UC2 : <<extend>>
+UC5 ..> UC3 : <<extend>>
+@enduml

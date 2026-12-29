@@ -1,0 +1,11 @@
+Demo Calculator - Software Requirements Specification
+
+1. Introduction
+Create a Simple Calculator
+
+2. Functional Requirements
+R01: User shall be able to add two numbers.
+R02: User shall be able to subtract one number from another.
+R03: User shall be able to multiply 2 numbers.
+R04: User shall be able to divide one number by another.
+R05: User shall be able to clear the input and start a new calculation.
