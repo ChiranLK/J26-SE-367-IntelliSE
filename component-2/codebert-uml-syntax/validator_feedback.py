@@ -1,10 +1,14 @@
-import re
+"""Turns the check results into plain-English feedback lines for the LLM.
 
+Small models are bad at counting lines, so every problem also quotes the
+line itself, and where we can we say exactly what to write instead.
+"""
 from uml_parser import parse
-from validator_messages import HINTS, merge_duplicate_fix, suggest_fix
+from validator_messages import HINTS, suggest_fix
 
 
-def build_feedback(text, is_valid, error_type, plantuml, lint_problems, rule_problems, unconnected, attr_refs):
+def build_feedback(text, is_valid, error_type, plantuml, lint_problems, rule_problems, unconnected, attr_refs,
+                   semantic=()):
     status, line, msg = plantuml
     src_lines = text.split("\n")
 
@@ -29,9 +33,6 @@ def build_feedback(text, is_valid, error_type, plantuml, lint_problems, rule_pro
     for (rule, why), lns in by_msg.items():
         shown = [src_lines[ln - 1].strip() for ln in lns if 0 < ln <= len(src_lines)]
         fixes = [f for f in (suggest_fix(why, x) for x in shown) if f]
-        first = re.search(r"already defined on line (\d+)", why)
-        if rule == "DUPLICATE_ELEMENT" and first:
-            fixes = [merge_duplicate_fix(text, int(first.group(1)), ln) for ln in lns]
         if len(lns) <= 2:
             for ln in lns:
                 feedback.append(f"UML rule {rule} at line {ln}: {why}.{quote(ln)}")
@@ -65,4 +66,8 @@ def build_feedback(text, is_valid, error_type, plantuml, lint_problems, rule_pro
     # 6. linter findings
     for rule, ln in lint_problems:
         feedback.append(f"Linter: {rule} near line {ln}.{quote(ln)}")
+
+    # 7. parts of the SRS the diagram does not match (each message has its DR number and the line to write)
+    for rule, dr, why in semantic:
+        feedback.append(f"SRS check {rule}: {why}")
     return feedback

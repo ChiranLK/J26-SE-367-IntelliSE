@@ -10,7 +10,7 @@ const PAGES = [
   { id: "generate", label: "Generate UML", icon: <FiFileText />, page: <GenerateUml /> },
   { id: "validate", label: "Validate diagram", icon: <FiCheckSquare />, page: <ValidateUml /> },
   { id: "history", label: "History", icon: <FiClock />, page: <History /> },
-  { id: "wireframes", label: "Wireframes", icon: <FiLayout />, page: <Wireframes />, soon: true },
+  { id: "wireframes", label: "Wireframes", icon: <FiLayout />, page: <Wireframes />},
 ];
 
 export default function App() {

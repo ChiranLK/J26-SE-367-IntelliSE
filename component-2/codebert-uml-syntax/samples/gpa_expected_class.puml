@@ -1,0 +1,52 @@
+@startuml
+abstract class User {
+  - name : String
+  - email : String
+  + login() : void
+}
+class Student {
+  - studentId : int
+  + addModuleResult(module : Module, grade : Grade) : void
+  + calculateGPA() : double
+  + viewGPAReport() : void
+}
+class Lecturer {
+  - staffId : int
+  + enterGrades(module : Module) : void
+}
+class Module {
+  - code : String
+  - name : String
+  - credits : int
+}
+class Result {
+  - gradePoints : double
+}
+class Semester {
+  - name : String
+  - year : int
+}
+class GPAReport {
+  - gpaValue : double
+  + print() : void
+}
+enum Grade {
+  A
+  B
+  C
+  D
+  F
+}
+interface Printable {
+  + print() : void
+}
+User <|-- Student
+User <|-- Lecturer
+Student "1" -- "0..*" Result : has
+Module "1" -- "0..*" Result : for
+Semester "1" *-- "0..*" Result : contains
+Lecturer "1" -- "0..*" Module : teaches
+Student "1" -- "1" GPAReport : has
+Result "0..*" -- "1" Grade : has
+Printable <|.. GPAReport
+@enduml

@@ -1,8 +1,15 @@
+"""Texts the validator sends back to the LLM.
+
+HINTS          - one short explanation for each error type
+ALLOWED_CHANGE - what the LLM is allowed to change when it fixes that error
+suggest_fix()  - a concrete "write X instead of Y" for one UML rule problem
+"""
 import re
 
 from uml_parser import REL, clean_name, parse
 
 HINTS = {
+    # --- syntax / notation errors
     "MISSING_STARTUML": "The diagram must start with a line '@startuml'.",
     "MISSING_ENDUML": "The diagram must end with a line '@enduml'.",
     "UNMATCHED_BRACE": "A class/rectangle block has an unmatched '{' or '}'. Every opening brace needs exactly one closing brace.",
@@ -12,7 +19,7 @@ HINTS = {
     "INVALID_MULTIPLICITY": "A multiplicity label is malformed. Write it in double quotes, e.g. \"1\" or \"0..*\".",
     "INVALID_USECASE_DECLARATION": "An actor/usecase declaration is malformed (keyword spelling or unclosed quote).",
     "UNSUPPORTED_TOKEN": "The diagram contains text that is not PlantUML (explanations, markdown fences or stray symbols). Remove it.",
-    
+    # --- UML rule violations
     "DUPLICATE_ELEMENT": ("The same class / actor / use case is defined more than once. Keep ONE definition "
                           "(merge its attributes and methods) and delete the other definition."),
     "GENERALIZATION_CYCLE": ("Two elements inherit from each other (a generalization cycle). UML does not allow this. "
@@ -21,7 +28,7 @@ HINTS = {
                                      "use cases; actors connect to use cases with a plain association (-->); two actors may "
                                      "only be linked by generalization (<|--); two use cases need <<include>>, <<extend>> "
                                      "or generalization, not a plain association."),
-    
+    # --- rule-only findings (no CodeBERT label of their own)
     "UNCONNECTED_ELEMENT": ("Every actor, use case and class must take part in at least one relationship. "
                             "Connect each unconnected element below."),
     "ATTRIBUTE_INSTEAD_OF_ASSOCIATION": ("A class refers to another class only through an attribute. In UML this "
@@ -37,9 +44,20 @@ HINTS = {
     "UNBALANCED_QUOTE": "A line has an unclosed double quote '\"'.",
     "USECASE_RELATION_CYCLE": ("Two use cases are linked with <<include>>/<<extend>> in both directions. "
                                "A use case relationship must go in one direction only."),
+    # --- SRS (semantic) check: the diagram does not match the data requirements
+    "MISSING_CLASS": "A class required by the SRS data requirements is missing. Add it.",
+    "NOT_ABSTRACT": "The SRS says this class is abstract. Declare it with \"abstract class\".",
+    "NOT_INTERFACE": "The SRS says this is an interface. Declare it with \"interface\".",
+    "NOT_ENUM": "The SRS says this is a fixed list of values. Declare it with \"enum\".",
+    "WRONG_INHERITANCE": "An inheritance required by the SRS (\"is a kind of\") is missing or drawn the wrong way.",
+    "WRONG_REALIZATION": "The SRS says a class implements an interface: write \"Interface <|.. Class\".",
+    "WRONG_COMPOSITION": "The SRS says a part cannot exist without its whole: use a composition \"Whole *-- Part\".",
+    "MISSING_ASSOCIATION": "Two classes that the SRS links are not connected.",
+    "WRONG_MULTIPLICITY": "A multiplicity does not match the SRS (\"one\" = \"1\", \"many\" = \"0..*\").",
 }
 
-
+# What the LLM is ALLOWED to change for each error type. The default rule is
+# "change nothing structural", but some fixes need to delete or change an element.
 ALLOWED_CHANGE = {
     "DUPLICATE_ELEMENT": "You may delete the duplicate definition (move its members into the remaining one).",
     "GENERALIZATION_CYCLE": "You may delete ONE of the two opposite generalization lines.",
@@ -53,6 +71,16 @@ ALLOWED_CHANGE = {
     "ATTRIBUTE_INSTEAD_OF_ASSOCIATION": ("You may REMOVE the attributes named in the feedback and ADD the "
                                          "association lines it suggests."),
     "USECASE_RELATION_CYCLE": "You may DELETE one of the two relationship lines named in the feedback.",
+    # SRS check: write exactly the lines named after "Write:" in the feedback
+    "MISSING_CLASS": "You may ADD the classes named in the feedback.",
+    "NOT_ABSTRACT": "You may change the declaration keyword of the classes named in the feedback.",
+    "NOT_INTERFACE": "You may change the declaration keyword of the classes named in the feedback.",
+    "NOT_ENUM": "You may change the declaration keyword of the classes named in the feedback.",
+    "WRONG_INHERITANCE": "You may add or replace the inheritance lines named in the feedback.",
+    "WRONG_REALIZATION": "You may add or replace the realization lines named in the feedback.",
+    "WRONG_COMPOSITION": "You may replace the line between the two classes named in the feedback with a composition.",
+    "MISSING_ASSOCIATION": "You may ADD the association lines named in the feedback.",
+    "WRONG_MULTIPLICITY": "You may change the multiplicities of the lines named in the feedback.",
 }
 
 
